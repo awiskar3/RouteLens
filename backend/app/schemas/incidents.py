@@ -1,0 +1,16 @@
+from datetime import datetime
+from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel
+
+
+class IncidentCandidate(BaseModel):
+    id: UUID
+    prefix: str
+    detection_type: Literal["origin_change", "moas", "visibility_change", "withdrawal_burst", "path_change"]
+    severity: Literal["low", "medium", "high"]
+    status: Literal["open", "investigating", "resolved"] = "open"
+    observed_at: datetime
+    summary: str
+    evidence: dict[str, object]
