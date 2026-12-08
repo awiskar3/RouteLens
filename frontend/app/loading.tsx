@@ -1,0 +1,1 @@
+export default function Loading() { return <main className="content" style={{minHeight:"100vh"}}><div className="eyebrow">RouteLens</div><h1>Loading routing workspace…</h1><div className="grid"><div className="card" style={{height:180}}/><div className="card" style={{height:180}}/></div></main>; }
