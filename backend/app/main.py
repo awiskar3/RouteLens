@@ -11,10 +11,13 @@ from app.api.topology import router as topology_router
 from app.core.config import get_settings
 
 settings = get_settings()
+cors_origins = [settings.frontend_origin]
+if settings.app_env != "production":
+    cors_origins.extend(["http://localhost:3000", "http://127.0.0.1:3000"])
 app = FastAPI(title="RouteLens API", version="0.1.0", description="Evidence-aware Internet routing intelligence API.")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.frontend_origin],
+    allow_origins=sorted(set(cors_origins)),
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["*"],
