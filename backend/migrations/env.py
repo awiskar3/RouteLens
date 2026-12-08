@@ -8,7 +8,7 @@ import asyncio
 from app.models import Base
 
 config = context.config
-if config.config_file_name:
+if config.config_file_name and config.get_section("loggers"):
     fileConfig(config.config_file_name)
 target_metadata = Base.metadata
 
