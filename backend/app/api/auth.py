@@ -3,10 +3,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_session
 from app.schemas.auth import LoginRequest, RegisterRequest, UserResponse
-from app.services.auth import authenticate, create_user, issue_session
+from app.services.auth import authenticate, create_user, hash_session_token, issue_session
 from app.services.dependencies import current_user
 from app.models import Session
-from app.services.auth import hash_session_token
 from sqlalchemy import delete
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
