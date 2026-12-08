@@ -1,21 +1,24 @@
 import asyncio
 import json
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from fastapi.responses import StreamingResponse
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
 from app.core.database import get_session
+from app.models import BgpEvent, Prefix
 from app.schemas.common import DataSource, HealthResponse, MetaResponse
 from app.schemas.routing import PrefixSearchResponse
 from app.schemas.asns import AsnSearchResponse
 from app.schemas.events import BgpEventResponse
+from app.schemas.ingest import BgpIngestRequest
 from app.schemas.rpki import RpkiResponse
 from app.services.asns import demo_asn_search, live_asn_search
 from app.services.events import demo_events
 from app.services.rpki import demo_rpki, live_rpki
+from app.services.prefixes import normalize_prefix
 from app.services.prefixes import demo_prefix_search, live_prefix_search
 
 router = APIRouter()
@@ -68,6 +71,23 @@ async def search_asns(query: str, live: bool = False, settings: Settings = Depen
 @router.get("/api/v1/bgp/events", response_model=list[BgpEventResponse], tags=["bgp"])
 async def bgp_events() -> list[BgpEventResponse]:
     return demo_events()
+
+
+@router.post("/api/v1/bgp/events/ingest", status_code=202, tags=["bgp"])
+async def ingest_bgp_event(payload: BgpIngestRequest, x_collector_token: str | None = Header(default=None), settings: Settings = Depends(get_settings), session: AsyncSession = Depends(get_session)) -> dict[str, str]:
+    if x_collector_token != settings.collector_token:
+        raise HTTPException(status_code=401, detail="Invalid collector credentials.")
+    normalized = str(normalize_prefix(payload.prefix))
+    prefix = await session.scalar(select(Prefix).where(Prefix.normalized == normalized))
+    if prefix is None:
+        network = normalize_prefix(normalized)
+        prefix = Prefix(normalized=normalized, address_family=network.version)
+        session.add(prefix)
+        await session.flush()
+    event = BgpEvent(prefix_id=prefix.id, event_type=payload.event_type, peer_asn=payload.peer_asn, origin_asn=payload.origin_asn, as_path=payload.as_path, source="live", observed_at=payload.observed_at)
+    session.add(event)
+    await session.commit()
+    return {"id": str(event.id), "source": "live"}
 
 
 @router.get("/api/v1/bgp/stream", tags=["bgp"])

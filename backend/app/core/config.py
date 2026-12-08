@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     ai_provider: str = "none"
     openai_api_key: str | None = None
     anthropic_api_key: str | None = None
+    collector_token: str = "development-collector-token"
 
     @field_validator("database_url")
     @classmethod
