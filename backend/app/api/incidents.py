@@ -1,13 +1,15 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_session
-from app.models import Incident, IncidentNote, User
+from app.models import Incident, IncidentNote, Prefix, User
 from app.schemas.incidents import IncidentCandidate, IncidentNoteCreate, IncidentStatusUpdate
 from app.services.incidents import detect_moas, detect_origin_change
 from app.services.dependencies import current_user
+from app.services.reports import incident_pdf
 
 router = APIRouter(prefix="/api/v1/incidents", tags=["incidents"])
 
@@ -37,3 +39,13 @@ async def add_incident_note(incident_id: UUID, payload: IncidentNoteCreate, user
     session.add(note)
     await session.commit()
     return {"id": str(note.id), "body": note.body}
+
+
+@router.get("/{incident_id}/report.pdf", response_class=Response)
+async def download_incident_report(incident_id: UUID, session: AsyncSession = Depends(get_session)) -> Response:
+    incident = await session.get(Incident, incident_id)
+    if incident is None:
+        raise HTTPException(status_code=404, detail="Incident not found.")
+    prefix = await session.get(Prefix, incident.prefix_id)
+    pdf = incident_pdf("RouteLens Incident Report", prefix.normalized if prefix else str(incident.prefix_id), incident.status, incident.severity, incident.summary, incident.evidence)
+    return Response(content=pdf, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="incident-{incident_id}.pdf"'})
