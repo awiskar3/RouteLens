@@ -30,5 +30,13 @@ services:
       NEXT_PUBLIC_API_URL: http://localhost:8000
     ports: ["3000:3000"]
     depends_on: [api]
+  collector:
+    profiles: ["collector"]
+    build: ./collector
+    environment:
+      ROUTELENS_API_URL: http://api:8000
+      COLLECTOR_TOKEN: ${COLLECTOR_TOKEN:-development-collector-token}
+      RIS_FILTER: ${RIS_FILTER:-path ~ 6453}
+    depends_on: [api]
 volumes:
   routelens_pgdata:

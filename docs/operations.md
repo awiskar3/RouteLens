@@ -20,4 +20,11 @@ docker compose up --build
 ```
 
 The collector is intentionally separate from the API. Start it only with a
-bounded `RIS_FILTER` and only after confirming the upstream service is healthy.
+bounded `RIS_FILTER` and only after confirming the upstream service is healthy:
+
+```bash
+docker compose --profile collector up --build
+```
+
+It persists normalized live announcements and withdrawals through the API using
+`COLLECTOR_TOKEN`; the default Compose profile does not start it.
