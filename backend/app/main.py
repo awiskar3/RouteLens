@@ -6,6 +6,7 @@ from app.api.auth import router as auth_router
 from app.api.watchlists import router as watchlist_router
 from app.api.incidents import router as incident_router
 from app.api.investigations import router as investigation_router
+from app.api.overview import router as overview_router
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -22,3 +23,4 @@ app.include_router(auth_router)
 app.include_router(watchlist_router)
 app.include_router(incident_router)
 app.include_router(investigation_router)
+app.include_router(overview_router)
