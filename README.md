@@ -32,6 +32,8 @@ cp .env.example .env
 docker compose up --build
 ```
 
+The Compose file also has safe demo defaults through `.env.example`, so a fresh clone can boot without secrets; copy `.env.example` to `.env` when changing configuration.
+
 - Frontend: http://localhost:3000
 - API docs: http://localhost:8000/docs
 - Health: http://localhost:8000/health

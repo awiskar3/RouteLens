@@ -14,7 +14,7 @@ services:
       retries: 10
   api:
     build: ./backend
-    env_file: .env
+    env_file: .env.example
     environment:
       RUN_MIGRATIONS: "true"
     ports: ["8000:8000"]
