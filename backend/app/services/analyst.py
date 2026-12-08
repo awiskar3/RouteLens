@@ -1,8 +1,12 @@
 import re
+import json
 from datetime import datetime, timezone
 from uuid import uuid4
 
+from httpx import HTTPError
+
 from app.core.config import Settings
+from app.integrations.llm import ProviderError, provider_for
 from app.schemas.investigations import InvestigationResponse, InvestigationStep
 from app.services.asns import demo_asn_search
 from app.services.events import demo_events
@@ -38,3 +42,16 @@ def investigate(question: str, settings: Settings) -> InvestigationResponse:
         steps = [InvestigationStep(tool_name="get_asn_information", status="completed", arguments={"asn": value}, evidence=asn.model_dump(mode="json"))]
         answer = f"{value} is {asn.results[0].name if asn.results else 'not present in the selected demo dataset'}. Any relationship claims require observed AS-path evidence."
     return InvestigationResponse(id=investigation_id, question=question, status="completed", answer=answer, steps=steps, created_at=now)
+
+
+async def investigate_async(question: str, settings: Settings) -> InvestigationResponse:
+    result = investigate(question, settings)
+    provider = provider_for(settings.ai_provider, settings.openai_api_key, settings.anthropic_api_key)
+    if provider is None or result.status != "completed":
+        return result
+    try:
+        result.answer = await provider.synthesize(question, json.dumps([step.model_dump(mode="json") for step in result.steps]))
+    except (ProviderError, TimeoutError, HTTPError, KeyError, IndexError):
+        # The deterministic evidence summary remains available when the provider is unavailable.
+        pass
+    return result
