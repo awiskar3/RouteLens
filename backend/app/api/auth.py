@@ -1,9 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_session
 from app.schemas.auth import LoginRequest, RegisterRequest, UserResponse
 from app.services.auth import authenticate, create_user, issue_session
+from app.services.dependencies import current_user
+from app.models import Session
+from app.services.auth import hash_session_token
+from sqlalchemy import delete
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
@@ -31,5 +35,13 @@ async def login(payload: LoginRequest, response: Response, session: AsyncSession
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-async def logout(response: Response) -> None:
+async def logout(response: Response, routelens_session: str | None = Cookie(default=None), session: AsyncSession = Depends(get_session)) -> None:
+    if routelens_session:
+        await session.execute(delete(Session).where(Session.token_hash == hash_session_token(routelens_session)))
+        await session.commit()
     response.delete_cookie("routelens_session")
+
+
+@router.get("/me", response_model=UserResponse)
+async def me(user=Depends(current_user)) -> UserResponse:
+    return UserResponse.model_validate(user)
