@@ -69,8 +69,12 @@ async def search_asns(query: str, live: bool = False, settings: Settings = Depen
 
 
 @router.get("/api/v1/bgp/events", response_model=list[BgpEventResponse], tags=["bgp"])
-async def bgp_events() -> list[BgpEventResponse]:
-    return demo_events()
+async def bgp_events(session: AsyncSession = Depends(get_session)) -> list[BgpEventResponse]:
+    try:
+        rows = (await session.execute(select(BgpEvent, Prefix).join(Prefix, Prefix.id == BgpEvent.prefix_id).order_by(BgpEvent.observed_at.desc()).limit(100))).all()
+        return [BgpEventResponse(id=event.id, observed_at=event.observed_at, collector=event.collector, peer_asn=event.peer_asn or 64512, prefix=prefix.normalized, event_type=event.event_type, origin_asn=event.origin_asn, as_path=event.as_path, source=event.source) for event, prefix in rows] or demo_events()
+    except Exception:
+        return demo_events()
 
 
 @router.post("/api/v1/bgp/events/ingest", status_code=202, tags=["bgp"])
@@ -84,19 +88,30 @@ async def ingest_bgp_event(payload: BgpIngestRequest, x_collector_token: str | N
         prefix = Prefix(normalized=normalized, address_family=network.version)
         session.add(prefix)
         await session.flush()
-    event = BgpEvent(prefix_id=prefix.id, event_type=payload.event_type, peer_asn=payload.peer_asn, origin_asn=payload.origin_asn, as_path=payload.as_path, source="live", observed_at=payload.observed_at)
+    event = BgpEvent(prefix_id=prefix.id, collector=payload.collector, event_type=payload.event_type, peer_asn=payload.peer_asn, origin_asn=payload.origin_asn, as_path=payload.as_path, source="live", observed_at=payload.observed_at)
     session.add(event)
     await session.commit()
     return {"id": str(event.id), "source": "live"}
 
 
 @router.get("/api/v1/bgp/stream", tags=["bgp"])
-async def bgp_stream(limit: int = Query(default=12, ge=1, le=50)) -> StreamingResponse:
+async def bgp_stream(limit: int = Query(default=12, ge=1, le=50), session: AsyncSession = Depends(get_session)) -> StreamingResponse:
     async def events():
         rows = demo_events()
+        seen: set[str] = set()
         for index in range(limit):
             await asyncio.sleep(0.4 if index else 0)
-            event = rows[index % len(rows)]
+            try:
+                persisted = (await session.execute(select(BgpEvent, Prefix).join(Prefix, Prefix.id == BgpEvent.prefix_id).order_by(BgpEvent.observed_at.desc()).limit(20))).all()
+            except Exception:
+                persisted = []
+            event = None
+            for stored, prefix in persisted:
+                if str(stored.id) not in seen:
+                    seen.add(str(stored.id))
+                    event = BgpEventResponse(id=stored.id, observed_at=stored.observed_at, collector=stored.collector, peer_asn=stored.peer_asn or 64512, prefix=prefix.normalized, event_type=stored.event_type, origin_asn=stored.origin_asn, as_path=stored.as_path, source=stored.source)
+                    break
+            event = event or rows[index % len(rows)]
             yield f"event: bgp\ndata: {json.dumps(event.model_dump(mode='json'))}\n\n"
         yield "event: end\ndata: {\"source\":\"demo\"}\n\n"
 

@@ -59,6 +59,7 @@ class BgpEvent(Base):
     __table_args__ = (Index("ix_bgp_events_prefix_time", "prefix_id", "observed_at"),)
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     prefix_id: Mapped[UUID] = mapped_column(ForeignKey("prefixes.id", ondelete="RESTRICT"), index=True)
+    collector: Mapped[str] = mapped_column(String(80), default="unknown")
     event_type: Mapped[str] = mapped_column(String(16))
     peer_asn: Mapped[int | None] = mapped_column(Integer, nullable=True)
     origin_asn: Mapped[int | None] = mapped_column(Integer, nullable=True)
