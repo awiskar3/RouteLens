@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends
 from app.core.config import Settings, get_settings
 from app.schemas.common import DataSource, HealthResponse, MetaResponse
 from app.schemas.routing import PrefixSearchResponse
-from app.services.prefixes import demo_prefix_search
+from app.services.prefixes import demo_prefix_search, live_prefix_search
 
 router = APIRouter()
 
@@ -22,5 +22,11 @@ async def meta(settings: Settings = Depends(get_settings)) -> MetaResponse:
 
 
 @router.get("/api/v1/prefixes/search", response_model=PrefixSearchResponse, tags=["prefixes"])
-async def search_prefixes(query: str, settings: Settings = Depends(get_settings)) -> PrefixSearchResponse:
+async def search_prefixes(query: str, live: bool = False, settings: Settings = Depends(get_settings)) -> PrefixSearchResponse:
+    if live:
+        try:
+            return await live_prefix_search(query, settings)
+        except Exception:
+            if not settings.demo_mode:
+                raise
     return demo_prefix_search(query, settings.demo_mode)

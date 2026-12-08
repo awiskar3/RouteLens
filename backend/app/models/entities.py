@@ -31,6 +31,14 @@ class User(Timestamped):
     display_name: Mapped[str] = mapped_column(String(120))
 
 
+class Session(Timestamped):
+    __tablename__ = "sessions"
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(128), unique=True, index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
 class Prefix(Timestamped):
     __tablename__ = "prefixes"
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -69,3 +77,20 @@ class Incident(Timestamped):
     status: Mapped[str] = mapped_column(String(16), default="open")
     evidence: Mapped[dict[str, Any]] = mapped_column(JSON)
     summary: Mapped[str] = mapped_column(Text)
+
+
+class Watchlist(Timestamped):
+    __tablename__ = "watchlists"
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class WatchlistItem(Base):
+    __tablename__ = "watchlist_items"
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    watchlist_id: Mapped[UUID] = mapped_column(ForeignKey("watchlists.id", ondelete="CASCADE"), index=True)
+    item_type: Mapped[str] = mapped_column(String(16))
+    item_value: Mapped[str] = mapped_column(String(80), index=True)
+    label: Mapped[str | None] = mapped_column(String(120), nullable=True)

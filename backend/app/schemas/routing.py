@@ -10,6 +10,9 @@ class PrefixSearchResult(BaseModel):
     address_family: int
     origin_asns: list[int] = Field(default_factory=list)
     visibility: str
+    first_seen: str | None = None
+    last_seen: str | None = None
+    related_prefixes: list[str] = Field(default_factory=list)
     source: DataSource
     retrieved_at: datetime
 

@@ -21,3 +21,6 @@ class RipeStatClient:
             if not isinstance(payload, dict):
                 raise ValueError("RIPEstat returned an unexpected payload")
             return payload
+
+    async def routing_status(self, query: str) -> dict[str, Any]:
+        return await self.get("routing-status", query)

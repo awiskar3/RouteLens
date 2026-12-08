@@ -1,0 +1,6 @@
+import Link from "next/link";
+import { ArrowLeft, Globe2 } from "lucide-react";
+
+import { PrefixSearch } from "../../components/prefix-search";
+
+export default function PrefixExplorerPage() { return <main className="content" style={{minHeight:"100vh"}}><div className="topbar"><div><Link href="/" className="nav-item" style={{padding:0,marginBottom:18}}><ArrowLeft size={15}/> Overview</Link><div className="eyebrow">Routing intelligence</div><h1><Globe2 size={28} style={{verticalAlign:"-4px",marginRight:10}}/>Prefix explorer</h1><div className="subtle">Inspect origin ASNs, visibility, and related routing context.</div></div><div className="pill"><span className="dot"/> Source-aware results</div></div><PrefixSearch/><div className="grid" style={{marginTop:14}}><div className="card"><div className="card-title">What you are seeing</div><p className="subtle" style={{lineHeight:1.7}}>Routing Status is a current view observed by RIPE RIS collectors. It is not a guarantee that every Internet vantage point sees the same route.</p></div><div className="card"><div className="card-title">Investigation note</div><p className="subtle" style={{lineHeight:1.7}}>Multiple origins or a changed path can be unusual, but this page does not label them as a confirmed hijack without supporting evidence.</p></div></div></main>; }
