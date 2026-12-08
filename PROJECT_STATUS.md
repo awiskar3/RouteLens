@@ -17,6 +17,7 @@ Completed:
 - Local setup script, Makefile, safe container migration startup, and registration UI added.
 - RPKI validation and optional OpenAI/Anthropic synthesis adapters added.
 - Incident status/note API contracts and PDF report generation added.
+- Optional RIS collector now persists normalized live events through an authenticated API ingestion endpoint; BGP monitor uses bounded SSE in demo mode.
 
 Completed in the current local build:
 
