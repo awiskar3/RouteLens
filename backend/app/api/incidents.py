@@ -2,6 +2,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_session
@@ -15,9 +16,15 @@ router = APIRouter(prefix="/api/v1/incidents", tags=["incidents"])
 
 
 @router.get("", response_model=list[IncidentCandidate])
-async def list_incidents() -> list[IncidentCandidate]:
+async def list_incidents(session: AsyncSession = Depends(get_session)) -> list[IncidentCandidate]:
     candidates = [detect_origin_change("103.1.0.0/16", 6453, 13335), detect_moas("185.60.216.0/22", [13335, 6453])]
-    return [candidate for candidate in candidates if candidate is not None]
+    demo = [candidate for candidate in candidates if candidate is not None]
+    try:
+        rows = (await session.execute(select(Incident, Prefix).join(Prefix, Prefix.id == Incident.prefix_id))).all()
+        persisted = [IncidentCandidate(id=incident.id, prefix=prefix.normalized, detection_type=incident.detection_type, severity=incident.severity, status=incident.status, observed_at=incident.created_at, summary=incident.summary, evidence=incident.evidence, source="cached") for incident, prefix in rows]
+        return persisted + demo
+    except Exception:
+        return demo
 
 
 @router.patch("/{incident_id}", response_model=dict[str, str])

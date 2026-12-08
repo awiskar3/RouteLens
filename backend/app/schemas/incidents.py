@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from app.schemas.common import DataSource
+
 
 class IncidentCandidate(BaseModel):
     id: UUID
@@ -14,6 +16,7 @@ class IncidentCandidate(BaseModel):
     observed_at: datetime
     summary: str
     evidence: dict[str, object]
+    source: DataSource = DataSource.demo
 
 
 class IncidentStatusUpdate(BaseModel):

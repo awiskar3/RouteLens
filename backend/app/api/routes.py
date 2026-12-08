@@ -1,4 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException
+import asyncio
+import json
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import StreamingResponse
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -64,6 +68,19 @@ async def search_asns(query: str, live: bool = False, settings: Settings = Depen
 @router.get("/api/v1/bgp/events", response_model=list[BgpEventResponse], tags=["bgp"])
 async def bgp_events() -> list[BgpEventResponse]:
     return demo_events()
+
+
+@router.get("/api/v1/bgp/stream", tags=["bgp"])
+async def bgp_stream(limit: int = Query(default=12, ge=1, le=50)) -> StreamingResponse:
+    async def events():
+        rows = demo_events()
+        for index in range(limit):
+            await asyncio.sleep(0.4 if index else 0)
+            event = rows[index % len(rows)]
+            yield f"event: bgp\ndata: {json.dumps(event.model_dump(mode='json'))}\n\n"
+        yield "event: end\ndata: {\"source\":\"demo\"}\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "Connection": "keep-alive", "X-Accel-Buffering": "no"})
 
 
 @router.get("/api/v1/rpki", response_model=RpkiResponse, tags=["rpki"])
