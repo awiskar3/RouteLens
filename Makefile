@@ -9,6 +9,9 @@ test:
 	backend/.venv/bin/pytest -q backend/tests
 	cd frontend && npm run lint
 
+e2e:
+	cd frontend && npx playwright install chromium && npm run test:e2e
+
 api:
 	backend/.venv/bin/uvicorn app.main:app --app-dir backend --reload
 

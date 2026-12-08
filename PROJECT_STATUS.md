@@ -1,6 +1,6 @@
 # RouteLens project status
 
-## Current milestone: Phase 1 — Foundation
+## Current milestone: Phase 5 — Hardening and deployment handoff
 
 Completed:
 
@@ -17,11 +17,17 @@ Completed:
 - Local setup script, Makefile, safe container migration startup, and registration UI added.
 - RPKI validation and optional OpenAI/Anthropic synthesis adapters added.
 
-In progress:
+Completed in the current local build:
 
-- Database models/migrations and authentication.
-- RIPEstat integration and prefix/ASN explorer flows.
-- Persisted incident workflows, RIS Live ingestion, full auth UI, report export, and production deployment remain.
+- Database models/migrations and authentication foundation.
+- RIPEstat integration, prefix/ASN explorers, RPKI, and source-labelled demo fallback.
+- RIS Live bounded collector, topology, incidents, watchlists, analyst, and deployment configuration.
+
+Still in progress:
+
+- Persisted incident state/notes and report export.
+- Full end-to-end browser verification.
+- GitHub push and public deployment.
 
 Known limitations:
 
@@ -32,9 +38,9 @@ Known limitations:
 
 Next:
 
-1. Add SQLAlchemy models and Alembic migration.
-2. Implement registration/login and session protection.
-3. Implement real RIPEstat lookups with cache and demo fallback.
+1. Finish persisted incident workflows and evidence-linked report export.
+2. Install dependencies in a network-enabled environment and run the full test/build matrix.
+3. Push `main` to GitHub and deploy the Docker services.
 
 ## Verification log
 

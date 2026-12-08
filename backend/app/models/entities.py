@@ -79,6 +79,15 @@ class Incident(Timestamped):
     summary: Mapped[str] = mapped_column(Text)
 
 
+class IncidentNote(Base):
+    __tablename__ = "incident_notes"
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    incident_id: Mapped[UUID] = mapped_column(ForeignKey("incidents.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class Watchlist(Timestamped):
     __tablename__ = "watchlists"
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -94,3 +103,33 @@ class WatchlistItem(Base):
     item_type: Mapped[str] = mapped_column(String(16))
     item_value: Mapped[str] = mapped_column(String(80), index=True)
     label: Mapped[str | None] = mapped_column(String(120), nullable=True)
+
+
+class Investigation(Timestamped):
+    __tablename__ = "investigations"
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    question: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(16), default="running")
+    answer: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class InvestigationStep(Base):
+    __tablename__ = "investigation_steps"
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    investigation_id: Mapped[UUID] = mapped_column(ForeignKey("investigations.id", ondelete="CASCADE"), index=True)
+    tool_name: Mapped[str] = mapped_column(String(80))
+    arguments: Mapped[dict[str, Any]] = mapped_column(JSON)
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    status: Mapped[str] = mapped_column(String(16))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class EvidenceRecord(Base):
+    __tablename__ = "evidence_records"
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    investigation_id: Mapped[UUID] = mapped_column(ForeignKey("investigations.id", ondelete="CASCADE"), index=True)
+    source_type: Mapped[str] = mapped_column(String(32))
+    source_id: Mapped[str] = mapped_column(String(255))
+    snapshot: Mapped[dict[str, Any]] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

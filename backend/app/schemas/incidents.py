@@ -14,3 +14,11 @@ class IncidentCandidate(BaseModel):
     observed_at: datetime
     summary: str
     evidence: dict[str, object]
+
+
+class IncidentStatusUpdate(BaseModel):
+    status: Literal["open", "investigating", "resolved"]
+
+
+class IncidentNoteCreate(BaseModel):
+    body: str = Field(min_length=1, max_length=5000)
