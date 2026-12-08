@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     frontend_origin: str = "http://localhost:3000"
     ripestat_base_url: str = "https://stat.ripe.net/data"
     ripestat_timeout_seconds: float = 8.0
+    ripestat_cache_seconds: int = 300
     ai_provider: str = "none"
     openai_api_key: str | None = None
     anthropic_api_key: str | None = None

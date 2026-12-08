@@ -1,8 +1,11 @@
 from typing import Any
+import time
 
 import httpx
 
 from app.core.config import Settings
+
+_cache: dict[tuple[str, str], tuple[float, dict[str, Any]]] = {}
 
 
 class RipeStatClient:
@@ -11,8 +14,13 @@ class RipeStatClient:
     def __init__(self, settings: Settings) -> None:
         self.base_url = settings.ripestat_base_url.rstrip("/")
         self.timeout = httpx.Timeout(settings.ripestat_timeout_seconds)
+        self.cache_seconds = settings.ripestat_cache_seconds
 
     async def get(self, resource: str, query: str) -> dict[str, Any]:
+        key = (resource, query)
+        cached = _cache.get(key)
+        if cached and time.monotonic() - cached[0] < self.cache_seconds:
+            return {**cached[1], "_route_lens_source": "cached"}
         url = f"{self.base_url}/{resource}/data.json"
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             response = await client.get(url, params={"resource": query})
@@ -20,6 +28,7 @@ class RipeStatClient:
             payload = response.json()
             if not isinstance(payload, dict):
                 raise ValueError("RIPEstat returned an unexpected payload")
+            _cache[key] = (time.monotonic(), payload)
             return payload
 
     async def routing_status(self, query: str) -> dict[str, Any]:

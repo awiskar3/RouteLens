@@ -43,7 +43,7 @@ async def live_prefix_search(query: str, settings: Settings) -> PrefixSearchResp
         first_seen=(data.get("first_seen") or {}).get("time"),
         last_seen=(data.get("last_seen") or {}).get("time"),
         related_prefixes=[item["prefix"] for key in ("less_specifics", "more_specifics") for item in data.get(key, []) if item.get("prefix")],
-        source=DataSource.live,
+        source=DataSource.cached if payload.get("_route_lens_source") == "cached" else DataSource.live,
         retrieved_at=datetime.now(timezone.utc),
     )
     return PrefixSearchResponse(query=query, normalized_query=normalized, results=[result])
