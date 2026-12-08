@@ -12,11 +12,14 @@ Completed:
 - Initial CI workflow added.
 - Prefix normalization and demo search endpoint added at `GET /api/v1/prefixes/search?query=...`.
 - Bounded RIPEstat client scaffold added with configurable timeout.
+- Live and demo prefix/IP search, ASN search, BGP event feed, topology graph, incident candidates, watchlist authorization, and optional analyst tool loop added.
+- Initial Alembic migration and container deployment manifest added.
 
 In progress:
 
 - Database models/migrations and authentication.
 - RIPEstat integration and prefix/ASN explorer flows.
+- Persisted incident workflows, RIS Live ingestion, full auth UI, report export, and production deployment remain.
 
 Known limitations:
 

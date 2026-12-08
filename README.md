@@ -47,3 +47,7 @@ Live prefix metadata is obtained from RIPEstat Routing Status when enabled. RIS 
 - [Architecture](docs/architecture.md)
 - [API notes](docs/api.md)
 - [Project status](PROJECT_STATUS.md)
+
+## Deployment
+
+`render.yaml` describes a Docker-based Render deployment for the API, frontend, and PostgreSQL. Set `FRONTEND_ORIGIN` to the deployed frontend URL and run the Alembic migration against the provisioned database before enabling non-demo collection. The same Dockerfiles can be used on any container platform.

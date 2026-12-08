@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: routelens-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: routelens-db
+          property: connectionString
+      - key: DEMO_MODE
+        value: "true"
+      - key: SESSION_SECRET
+        generateValue: true
+  - type: web
+    name: routelens-frontend
+    runtime: docker
+    dockerfilePath: ./frontend/Dockerfile
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: https://routelens-api.onrender.com
+databases:
+  - name: routelens-db
