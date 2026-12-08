@@ -5,8 +5,10 @@ from app.schemas.common import DataSource, HealthResponse, MetaResponse
 from app.schemas.routing import PrefixSearchResponse
 from app.schemas.asns import AsnSearchResponse
 from app.schemas.events import BgpEventResponse
+from app.schemas.rpki import RpkiResponse
 from app.services.asns import demo_asn_search, live_asn_search
 from app.services.events import demo_events
+from app.services.rpki import demo_rpki, live_rpki
 from app.services.prefixes import demo_prefix_search, live_prefix_search
 
 router = APIRouter()
@@ -50,3 +52,14 @@ async def search_asns(query: str, live: bool = False, settings: Settings = Depen
 @router.get("/api/v1/bgp/events", response_model=list[BgpEventResponse], tags=["bgp"])
 async def bgp_events() -> list[BgpEventResponse]:
     return demo_events()
+
+
+@router.get("/api/v1/rpki", response_model=RpkiResponse, tags=["rpki"])
+async def rpki(prefix: str, asn: str, live: bool = False, settings: Settings = Depends(get_settings)) -> RpkiResponse:
+    if live:
+        try:
+            return await live_rpki(prefix, asn, settings)
+        except Exception:
+            if not settings.demo_mode:
+                raise
+    return demo_rpki(prefix, asn)
