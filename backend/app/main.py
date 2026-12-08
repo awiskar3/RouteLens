@@ -3,6 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import router
 from app.api.auth import router as auth_router
+from app.api.watchlists import router as watchlist_router
+from app.api.incidents import router as incident_router
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -16,3 +18,5 @@ app.add_middleware(
 )
 app.include_router(router)
 app.include_router(auth_router)
+app.include_router(watchlist_router)
+app.include_router(incident_router)
