@@ -32,7 +32,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-The Compose file also has safe demo defaults through `.env.example`, so a fresh clone can boot without secrets; copy `.env.example` to `.env` when changing configuration.
+The Compose file also has safe demo defaults through `.env.example`, so a fresh clone can boot without secrets; copy `.env.example` to `.env` when changing configuration. `NEXT_PUBLIC_API_URL` is a build-time frontend setting and must point at the deployed API URL for hosted builds.
 
 - Frontend: http://localhost:3000
 - API docs: http://localhost:8000/docs
