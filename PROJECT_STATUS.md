@@ -14,6 +14,7 @@ Completed:
 - Bounded RIPEstat client scaffold added with configurable timeout.
 - Live and demo prefix/IP search, ASN search, BGP event feed, topology graph, incident candidates, watchlist authorization, and optional analyst tool loop added.
 - Initial Alembic migration and container deployment manifest added.
+- Local setup script, Makefile, safe container migration startup, and registration UI added.
 
 In progress:
 
