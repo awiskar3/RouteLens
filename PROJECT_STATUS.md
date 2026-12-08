@@ -10,6 +10,8 @@ Completed:
 - FastAPI backend health endpoint and typed API foundation.
 - Docker Compose and environment template added.
 - Initial CI workflow added.
+- Prefix normalization and demo search endpoint added at `GET /api/v1/prefixes/search?query=...`.
+- Bounded RIPEstat client scaffold added with configurable timeout.
 
 In progress:
 
