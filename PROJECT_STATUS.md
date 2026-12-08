@@ -26,9 +26,17 @@ Known limitations:
 - Live RIPE RIS and PostgreSQL are not enabled until services are started with Docker.
 - AI provider integration is intentionally optional and follows after core routing exploration.
 - Deployment requires a target GitHub repository and hosting credentials; local source is prepared first.
+- This environment currently cannot resolve PyPI, npm, or GitHub, so dependency-backed test/build runs and the first push must happen from a network-enabled environment.
 
 Next:
 
 1. Add SQLAlchemy models and Alembic migration.
 2. Implement registration/login and session protection.
 3. Implement real RIPEstat lookups with cache and demo fallback.
+
+## Verification log
+
+- Python source and migration syntax: passed with `python3 -m compileall`.
+- Git whitespace check: passed with `git diff --check`.
+- Pytest/npm build/Docker smoke tests: not runnable here because dependencies are unavailable and Docker is not installed.
+- Git remote: `https://github.com/awiskar3/RouteLens.git`, local branch `main`; push pending GitHub DNS/auth availability.
