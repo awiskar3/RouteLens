@@ -16,6 +16,7 @@ Completed:
 - Initial Alembic migration and container deployment manifest added.
 - Local setup script, Makefile, safe container migration startup, and registration UI added.
 - RPKI validation and optional OpenAI/Anthropic synthesis adapters added.
+- Incident status/note API contracts and PDF report generation added.
 
 Completed in the current local build:
 
@@ -25,7 +26,7 @@ Completed in the current local build:
 
 Still in progress:
 
-- Persisted incident state/notes and report export.
+- Persisted incident state/notes UI wiring and report links.
 - Full end-to-end browser verification.
 - GitHub push and public deployment.
 
