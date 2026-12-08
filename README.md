@@ -40,7 +40,7 @@ For frontend-only iteration: `cd frontend && npm install && npm run dev`.
 
 ## Data sources and limitations
 
-Live prefix metadata is obtained from RIPEstat when enabled. RIS Live is an optional bounded stream and is not required for the API to start. Demo mode contains curated, clearly labelled observations for offline demonstrations. Public services are rate limited and should not be overloaded.
+Live prefix metadata is obtained from RIPEstat Routing Status when enabled. RIS Live is an optional bounded stream and is not required for the API to start. Demo mode contains curated, clearly labelled observations for offline demonstrations. Public services are rate limited and should not be overloaded. See the [RIPEstat Routing Status documentation](https://stat.ripe.net/docs/data-api/api-endpoints/routing-status.html).
 
 ## Project docs
 
