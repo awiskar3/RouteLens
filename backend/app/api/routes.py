@@ -1,6 +1,9 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
+from app.core.database import get_session
 from app.schemas.common import DataSource, HealthResponse, MetaResponse
 from app.schemas.routing import PrefixSearchResponse
 from app.schemas.asns import AsnSearchResponse
@@ -17,6 +20,15 @@ router = APIRouter()
 @router.get("/health", response_model=HealthResponse, tags=["system"])
 async def health() -> HealthResponse:
     return HealthResponse()
+
+
+@router.get("/health/ready", response_model=HealthResponse, tags=["system"])
+async def readiness(session: AsyncSession = Depends(get_session)) -> HealthResponse:
+    try:
+        await session.execute(text("SELECT 1"))
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Database is not ready.") from exc
+    return HealthResponse(status="ready")
 
 
 @router.get("/api/v1/meta", response_model=MetaResponse, tags=["system"])
