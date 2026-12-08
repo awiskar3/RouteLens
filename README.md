@@ -66,6 +66,6 @@ The AI analyst accepts `AI_PROVIDER=none`, `openai`, or `anthropic`. With no pro
 
 ## Deployment
 
-`render.yaml` describes a Docker-based Render deployment for the API, frontend, and PostgreSQL. Set `FRONTEND_ORIGIN` to the deployed frontend URL and run the Alembic migration against the provisioned database before enabling non-demo collection. The same Dockerfiles can be used on any container platform.
+`render.yaml` describes a Docker-based Render deployment for the API, frontend, and PostgreSQL. If Render assigns different service URLs, update `FRONTEND_ORIGIN` and `NEXT_PUBLIC_API_URL` in the Blueprint settings before redeploying. The API container runs the Alembic migration on startup. The same Dockerfiles can be used on any container platform.
 
 If Docker cannot be installed on the host, use the non-Docker path in [operations.md](docs/operations.md). Read-only demo exploration does not require PostgreSQL; authenticated features do.
