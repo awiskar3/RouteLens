@@ -1,0 +1,49 @@
+# RouteLens
+
+RouteLens is an Internet routing intelligence workspace for exploring prefixes, ASNs, BGP changes, and routing anomalies with evidence-aware language.
+
+## Architecture
+
+```text
+Next.js + TypeScript  →  FastAPI  →  PostgreSQL
+        ↓                    ↓
+  charts/topology      RIPEstat / RIS Live
+                             ↑
+                      bounded collector
+```
+
+The UI is a dark-first observability product. The API keeps external data provenance explicit (`live`, `cached`, or `demo`) so sample data is never silently presented as real-time routing information.
+
+## Stack
+
+- Next.js App Router, React, TypeScript, Tailwind, Lucide, Recharts, Cytoscape.js
+- FastAPI, Pydantic v2, SQLAlchemy 2.x, Alembic, httpx
+- PostgreSQL, Docker Compose
+- Pytest, Vitest, Playwright, GitHub Actions
+
+## Networking concepts
+
+RouteLens treats a prefix as an IP network, an ASN as an administrative routing domain, an AS path as an observed sequence of ASNs, and announcements/withdrawals as BGP state changes. An unusual origin or path change is surfaced as potentially suspicious and requires investigation; it is not automatically a hijack.
+
+## Quick start
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+- Frontend: http://localhost:3000
+- API docs: http://localhost:8000/docs
+- Health: http://localhost:8000/health
+
+For frontend-only iteration: `cd frontend && npm install && npm run dev`.
+
+## Data sources and limitations
+
+Live prefix metadata is obtained from RIPEstat when enabled. RIS Live is an optional bounded stream and is not required for the API to start. Demo mode contains curated, clearly labelled observations for offline demonstrations. Public services are rate limited and should not be overloaded.
+
+## Project docs
+
+- [Architecture](docs/architecture.md)
+- [API notes](docs/api.md)
+- [Project status](PROJECT_STATUS.md)
